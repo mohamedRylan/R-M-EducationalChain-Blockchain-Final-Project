@@ -1,0 +1,50 @@
+{% extends 'base.html' %}{% block content %}
+<div class="hero"><div><p class="eyebrow">ACADEMIC CREDENTIAL VERIFICATION</p><h1>Trust the credential.<br>Verify the record.</h1><p>Register, validate and revoke academic credentials without storing student documents in the ledger.</p></div><div class="status"><span class="dot {{ 'good' if valid else 'bad' }}"></span>{{ 'Chain integrity verified' if valid else 'Chain invalid' }}<small>{{ 'Verifier replica' if public_only else issuer }}</small></div></div>
+<div class="metrics"><div><small>Blocks</small><strong>{{chain|length}}</strong></div><div><small>Pending events</small><strong>{{pending|length}}</strong></div><div><small>Active credentials</small><strong>{{records.values()|selectattr('action','equalto','ISSUE')|list|length}}</strong></div><div><small>Revoked</small><strong>{{records.values()|selectattr('action','equalto','REVOKE')|list|length}}</strong></div></div>
+<div class="section-title"><h2>Credential operations</h2><span>SHA-256 · RSA-2048 · Proof of Work</span></div><div class="cards">
+{% if not public_only %}<section><p class="eyebrow">01 / ISSUER</p><h3>Register or revoke</h3><p>Choose an original credential file. Only its hash and a signed event enter the ledger.</p><form action="{{url_for('new_transaction')}}" method="post" enctype="multipart/form-data"><label>Credential file<input type="file" name="document" required></label><label>Action<select name="action"><option value="ISSUE">Issue credential</option><option value="REVOKE">Revoke credential</option></select></label><label>Issuer password<input type="password" name="password" required></label><button>Submit signed event</button></form></section>
+<section><p class="eyebrow">02 / NODE</p><h3>Mine pending block</h3><p>Find a nonce meeting the Proof of Work rule and append a verified block.</p><form action="{{url_for('mine')}}" method="post"><label>Issuer password<input type="password" name="password" required></label><button {% if not pending %}disabled{% endif %}>Mine block ({{pending|length}})</button></form></section>{% endif %}
+<section><p class="eyebrow">03 / VERIFIER</p><h3>Verify a credential</h3><p>Upload the original file to compare its SHA-256 hash against the latest ledger state.</p><form action="{{url_for('verify')}}" method="post" enctype="multipart/form-data"><label>Credential file<input type="file" name="document" required></label><button>Verify document</button></form></section></div>
+<div class="section-title"><h2>Ledger dashboard</h2><div><a href="{{url_for('get_chain')}}" target="_blank">Chain JSON</a> · <a href="{{url_for('export_chain')}}">Export chain</a></div></div>
+<section class="ledger">{% for block in chain|reverse %}<details {% if loop.first %}open{% endif %}><summary>Block {{block.block_number}} <span>{{block.transactions|length}} event(s) · nonce {{block.nonce}}</span></summary>
+
+
+<p>
+    <small>Timestamp (MM : SS)</small>
+    <code>{{ block.timestamp | format_timestamp }}</code>
+</p>
+
+<p>
+    <small>Previous block hash</small>
+    <code>{{ block.previous_hash }}</code>
+</p>
+
+<p>
+    <small>Current block hash</small>
+    <code>{{ block_hashes[block.block_number] }}</code>
+</p>
+
+<p>
+    <small>Mining difficulty: {{ difficulty }}</small>
+</p>
+
+<p>
+    <small>Required hash prefix: {{ '0' * difficulty }}</small>
+</p>
+
+{% if block_hashes[block.block_number].startswith('0' * difficulty) %}
+    <p style="color: green;">
+        <strong>Proof of Work: VALID</strong>
+    </p>
+{% else %}
+    <p style="color: red;">
+        <strong>Proof of Work: INVALID</strong>
+    </p>
+{% endif %}
+
+{% for tx in block.transactions %}<div class="event"><b>{{tx.action}}</b> · {{tx.issuer}}<small>Document hash (SHA-256)</small><code>{{tx.document_hash}}</code><p>
+    <small>Transaction timestamp</small>
+    <code>{{ tx.timestamp | format_timestamp }}</code>
+</p><small>RSA signature: {{tx.signature[:48]}}…</small></div>{% else %}<p>Genesis block</p>{% endfor %}</details>{% endfor %}</section>
+<section class="replica"><h3>Replica synchronization</h3><p>Import a longer valid chain exported from another node with the same trusted issuer public key.</p><form action="{{url_for('consensus')}}" method="post" enctype="multipart/form-data"><label>Chain export<input type="file" name="chain_file" accept=".json" required></label><label>Administrator password<input type="password" name="password" required></label><button>Validate &amp; synchronize</button></form></section>
+{% endblock %}
