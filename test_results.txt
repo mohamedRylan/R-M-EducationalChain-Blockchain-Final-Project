@@ -1,0 +1,23 @@
+test_altered_file (test_blockchain.LedgerTests.test_altered_file) ... ok
+test_broken_link (test_blockchain.LedgerTests.test_broken_link) ... ok
+test_duplicate_issue (test_blockchain.LedgerTests.test_duplicate_issue) ... ok
+test_empty_mining (test_blockchain.LedgerTests.test_empty_mining) ... ok
+test_genesis (test_blockchain.LedgerTests.test_genesis) ... ok
+test_invalid_replica (test_blockchain.LedgerTests.test_invalid_replica) ... ok
+test_mining_and_verification (test_blockchain.LedgerTests.test_mining_and_verification) ... ok
+test_pending_issue (test_blockchain.LedgerTests.test_pending_issue) ... ok
+test_persistence (test_blockchain.LedgerTests.test_persistence) ... ok
+test_replication (test_blockchain.LedgerTests.test_replication) ... ok
+test_revoke_and_replay (test_blockchain.LedgerTests.test_revoke_and_replay) ... ok
+test_signature_tampering (test_blockchain.LedgerTests.test_signature_tampering) ... ok
+test_tampered_chain_even_with_new_pow (test_blockchain.LedgerTests.test_tampered_chain_even_with_new_pow) ... ok
+test_unknown_revocation (test_blockchain.LedgerTests.test_unknown_revocation) ... ok
+test_wrong_key (test_blockchain.LedgerTests.test_wrong_key) ... ok
+test_dashboard (test_blockchain.WebTests.test_dashboard) ... skipped 'Flask not installed'
+test_full_workflow (test_blockchain.WebTests.test_full_workflow) ... skipped 'Flask not installed'
+test_wrong_password (test_blockchain.WebTests.test_wrong_password) ... skipped 'Flask not installed'
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.105s
+
+OK (skipped=3)
